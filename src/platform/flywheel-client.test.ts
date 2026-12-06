@@ -102,7 +102,7 @@ describe('createFlywheelClient', () => {
     const row = insert.mock.calls[0][0] as Record<string, unknown>
     expect(row.app).toBe('metro')
     expect(row.event).toBe('page_view')
-    expect(row.props).toEqual({ src: 'direct' })
+    expect(row.props).toEqual({ src: 'direct', ref: '' })
     expect(row.created_at).toBe('2026-01-01T00:00:00.000Z')
     expect(row.flywheel_uid).toBeNull()
   })
