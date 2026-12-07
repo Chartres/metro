@@ -1,5 +1,5 @@
-# Calls the shared flywheel web gate. Interim: the gate is a local copy until the shared
-# repo exists; then this line becomes Chartres/flywheel-ci/.github/workflows/web-gate.yml@main.
+# Calls the shared flywheel web gate (github.com/Chartres/flywheel-ci): the Ubuntu image,
+# Playwright install and guards change there, once, for every product.
 # No deploy job here: Cloudflare Pages' Git integration builds and deploys main itself.
 name: CI
 on:
@@ -11,5 +11,5 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   gate:
-    uses: ./.github/workflows/web-gate.yml
+    uses: Chartres/flywheel-ci/.github/workflows/web-gate.yml@main
     secrets: inherit
