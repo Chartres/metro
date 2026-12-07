@@ -1,32 +1,15 @@
-# Flywheel Standard — canonical CI gate (Flywheel Standard §2), stamped from
-# flywheel/docs/standards/ci.template.yml. Blocks ONLY on truth: typecheck,
-# test, build, e2e. No deploy job here: Cloudflare Pages' Git integration
-# builds and deploys main itself (wired by the hub's connect-pages workflow).
+# Calls the shared flywheel web gate (github.com/Chartres/flywheel-ci): the Ubuntu image,
+# Playwright install and guards change there, once, for every product.
+# No deploy job here: Cloudflare Pages' Git integration builds and deploys main itself.
 name: CI
 on:
   push:
     branches: [main]
   pull_request:
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   gate:
-    runs-on: ubuntu-24.04  # ubuntu-latest became 26.04 in Nov 2026; Playwright 1.60 has no chromium for it
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - name: Build
-        run: npm run build
-        env: # the shared flywheel-core platform env — same names in every web product
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+    uses: Chartres/flywheel-ci/.github/workflows/web-gate.yml@main
+    secrets: inherit
