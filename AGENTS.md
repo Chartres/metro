@@ -28,6 +28,12 @@ Gate: typecheck · test · build must pass. The app itself is a single `index.ht
 all domain logic (station data, timeline, renames) lives inline there; the e2e suite
 is the gate that protects it.
 
+## Personas and the feature gate
+`docs/PERSONAS.md` holds the persona journeys (P1–P7), the spec each runs in, and the gaps;
+`e2e/personas.spec.ts` walks the ones no other spec covers (`persona-*.png` with `UPDATE_SHOTS=1`).
+A feature is buildable only when it names the persona journey it serves and the step it improves.
+No match → a new persona with evidence, or the backlog with a `persona:?` tag.
+
 ## Run / verify a change in the real app
 ```bash
 npm run dev        # vite dev server
