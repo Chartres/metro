@@ -11,12 +11,11 @@
 // first (the platform applies the policy migration), then refresh the vendored
 // copy here. Prefer the shared taxonomy + props over a new name:
 // track('key_action', { action: 'drill' }) needs no policy change.
-import * as fs from 'node:fs'
-import * as path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import allow from './flywheel-events.json'
 
-const sources = import.meta.glob(['/src/**/*.{ts,tsx,js,jsx}', '!/src/**/*.test.*', '!/src/**/*.spec.*'], {
+// index.html too: an inline <script> there can call track() (metro's did).
+const sources = import.meta.glob(['/src/**/*.{ts,tsx,js,jsx}', '/index.html', '!/src/**/*.test.*', '!/src/**/*.spec.*'], {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -47,13 +46,12 @@ describe('signals contract', () => {
   const allowed = new Set<string>((allow as { events: string[] }).events)
 
   it('every event name the app sends is on the shared allow-list', () => {
+    // A glob that matches nothing (app not under src/) would pass vacuously (logika's check).
+    expect(Object.keys(sources).some((f) => f.startsWith('/src/')), 'no source files matched').toBe(true)
     const rejected: string[] = []
     for (const [file, text] of Object.entries(sources)) {
       for (const n of extractEventNames(text)) if (!allowed.has(n)) rejected.push(`${n} (${file})`)
     }
-    // ponytail: also scan the inline <script> in index.html (not covered by import.meta.glob)
-    const html = fs.readFileSync(path.resolve(__dirname, '../../index.html'), 'utf8')
-    for (const n of extractEventNames(html)) if (!allowed.has(n)) rejected.push(`${n} (index.html)`)
     expect(rejected, 'add these to flywheel data/signals/allowlist.json first, or send key_action + props').toEqual([])
   })
 
