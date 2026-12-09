@@ -6,4 +6,6 @@ kind: web
 lang: cs
 license: MIT
 name: Metro
+omit:
+- privacy-page
 slug: metro
